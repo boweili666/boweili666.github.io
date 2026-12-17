@@ -4,133 +4,320 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Bowei Li — Master's student at Carnegie Mellon University, working on robotics, learning, and safety." />
-  <title>Bowei Li</title>
+  <title>Bowei Li · Robotics &amp; Learning</title>
   <link rel="shortcut icon" href="images/ri-new-mark-512-512-transparent.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261113-pub-years" />
+  <meta name="theme-color" content="#f5f9ff" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="motion/intro.css" />
+  <script>
+    // Direct links and returning visitors get the page immediately.
+    try {
+      if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          !navigator.connection?.saveData && !sessionStorage.getItem('bowei-human2sim-v2-seen')) {
+        document.documentElement.classList.add('intro-pending');
+        setTimeout(() => document.documentElement.classList.remove('intro-pending'), 2500);
+      }
+    } catch (_) {}
+  </script>
 </head>
 <body id="top">
+  <dialog class="intro" id="intro" aria-label="Human2Sim introduction" aria-describedby="intro-description">
+    <p hidden id="intro-description">A human hand becomes a point cloud, then a matching articulated robot hand. The robot pours water between two cups, taps a block with a hammer and plays a keyboard. The last notes dissolve into a blue point-cloud landscape.</p>
+    <div class="intro-shade" aria-hidden="true"></div>
+    <canvas class="intro-stage" aria-hidden="true"></canvas>
+    <video playsinline muted preload="none" aria-hidden="true" class="intro-backup" hidden></video>
+    <div class="intro-top">
+      <button type="button" class="intro-audio" aria-label="Play sound" aria-pressed="false">
+        <svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="off" d="m16 10 5 5m0-5-5 5"/>
+          <path class="on" d="M16 8a6 6 0 0 1 0 8m2.8-11a10 10 0 0 1 0 14"/>
+        </svg>
+      </button>
+      <button class="intro-skip" type="button" autofocus aria-label="Skip intro">Skip
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <path d="M2 12h19m-6-6 6 6-6 6"/>
+        </svg>
+      </button>
+    </div>
+    <div class="intro-loading" aria-hidden="true"><i></i><i></i><i></i></div>
+    <span class="chapter"></span>
+  </dialog>
 
-  <div class="demo-wall" aria-hidden="true">
-    <div class="wall-tile wall-brickcraft">
-      <video data-background autoplay loop muted playsinline preload="metadata" poster="images/wall/brickcraft.jpg" tabindex="-1"><source src="images/wall/brickcraft.mp4" type="video/mp4" /></video>
-      <span>BrickCraft</span>
-    </div>
-    <div class="wall-tile wall-perseve">
-      <video data-background autoplay loop muted playsinline preload="metadata" poster="images/wall/perseve-real.jpg" tabindex="-1"><source src="images/wall/perseve-real.mp4" type="video/mp4" /></video>
-      <span>PerSEVE · Real Robot</span>
-    </div>
-    <div class="wall-tile wall-spark">
-      <video data-background autoplay loop muted playsinline preload="metadata" poster="images/wall/spark.jpg" tabindex="-1"><source src="images/wall/spark.mp4" type="video/mp4" /></video>
-      <span>SPARK</span>
-    </div>
-    <div class="wall-tile wall-nesypack">
-      <video data-background autoplay loop muted playsinline preload="metadata" poster="images/wall/nesypack.jpg" tabindex="-1"><source src="images/wall/nesypack.mp4" type="video/mp4" /></video>
-      <span>NeSyPack</span>
-    </div>
-    <div class="wall-tile wall-mascei">
-      <video data-background autoplay loop muted playsinline preload="metadata" poster="images/wall/mascei.jpg" tabindex="-1"><source src="images/wall/mascei.mp4" type="video/mp4" /></video>
-      <span>MASCEI</span>
-    </div>
-    <div class="wall-tile wall-etc">
-      <video data-background autoplay loop muted playsinline preload="metadata" poster="images/wall/etc.jpg" tabindex="-1"><source src="images/wall/etc.mp4" type="video/mp4" /></video>
-      <span>ETC · Future Football</span>
-    </div>
-  </div>
-  <div class="wall-shade" aria-hidden="true"></div>
+  <dialog id="research-player" aria-labelledby="research-title">
+    <header>
+      <strong id="research-title"></strong>
+      <a id="full-study" target="_blank" rel="noopener" href="motion/gallery/Human2Sim.html">Full view ↗</a>
+      <button type="button" id="research-close" autofocus aria-label="Close demo">
+        <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+      </button>
+    </header>
+    <div id="research-media"></div>
+  </dialog>
+
   <nav class="topbar" aria-label="Main navigation">
-    <a class="wordmark" href="#top">BOWEI LI<span>ROBOTICS &amp; LEARNING</span></a>
-    <div class="topbar-actions"><a href="#about">About</a><a href="#publications">Research</a><a href="#perseve">Projects</a><a href="files/Bowei_Li_CV.pdf" target="_blank" rel="noopener">CV</a><button id="background-toggle" type="button" aria-pressed="false">Pause background</button></div>
+    <div class="topbar-inner">
+      <a class="wordmark" href="#top" aria-label="Bowei Li, back to top">
+        <svg viewBox="0 0 40 34" width="38" height="33" fill="none" aria-hidden="true">
+          <path fill="#1651d1" d="M0 29 16 1l5.3 9.2L10.6 29Z"/>
+          <path fill="#0e3292" d="M16 1 32.2 29H21.5L10.7 10.3Z"/>
+          <path fill="#528aff" d="m14.5 29 12.8-22 5.3 9.2L25.2 29Z"/>
+          <path fill="#2158d7" d="m27.3 7 12.6 22H29.4l-7.3-12.9Z"/>
+        </svg>
+        <span>Bowei Li</span>
+      </a>
+      <button class="intro-play" type="button" hidden aria-label="Play intro" aria-haspopup="dialog" aria-controls="intro">
+        <svg viewBox="0 0 22 22" width="21" height="21" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="10" stroke="currentColor" stroke-width="1.3"/><path fill="currentColor" d="M9 6.7v8.6L16 11Z"/></svg>
+        <span>Play intro</span>
+      </button>
+      <div class="topbar-nav">
+        <a href="#about">About</a>
+        <a href="#publications">Research</a>
+        <a href="#projects">Projects</a>
+        <a class="nav-cv" href="files/Bowei_Li_CV.pdf" target="_blank" rel="noopener">CV
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
   </nav>
-  <main class="container">
-    <div class="hero">
 
-    <!-- Header -->
-    <header class="header">
-      <div class="photo">
-        <img src="images/BoweiPhoto.jpg" alt="Bowei Li" />
-      </div>
-      <div class="intro">
-        <p class="hero-eyebrow">ROBOT LEARNING · REAL-WORLD SYSTEMS</p>
-        <h1>Bowei Li &nbsp;<span class="cn-name">李博伟</span></h1>
-        <p class="affiliation">
-          M.S. Student, <a href="https://www.ece.cmu.edu">Department of Electrical and Computer Engineering</a><br />
-          <a href="https://www.cmu.edu">Carnegie Mellon University</a>
+  <main class="page">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">Robot Learning <span>·</span> Real-World Systems</p>
+        <div class="hero-identity">
+          <img class="hero-photo" src="images/BoweiPhoto.jpg" width="106" height="106" alt="Portrait of Bowei Li" />
+          <div class="hero-name-group">
+            <h1><span id="latin-name">Bowei Li</span> <span class="cn-name" lang="zh-Hans">李博伟</span></h1>
+            <p class="hero-role">M.S. Student <span>·</span> Carnegie Mellon University</p>
+          </div>
+        </div>
+        <p class="hero-affiliation">
+          I work on scalable robot data generation, long&#8209;horizon manipulation, and agentic policies in the
+          <a href="https://www.cmu.edu/intelligentcontrol/index.html">Intelligent Control Lab</a>
+          (<a href="https://www.ece.cmu.edu">ECE</a>, <a href="https://www.cmu.edu">CMU</a>), advised by
+          <a href="https://www.cs.cmu.edu/~cliu6/">Prof. Changliu Liu</a>.
         </p>
-        <div class="interests" aria-label="Research interests"><span>Robot Learning</span><span>Real2Sim2Real</span><span>Long-Horizon Manipulation</span><span>Agentic Policies</span></div>
-        <p class="contact">
-          <a class="btn btn-primary" href="mailto:boweili@andrew.cmu.edu">Email</a>
-          <a class="btn" href="https://scholar.google.com/citations?user=FxXuUXkAAAAJ&amp;hl=en" target="_blank" rel="noopener">Scholar</a>
-          <a class="btn" href="https://github.com/boweili666" target="_blank" rel="noopener">GitHub</a>
-          <a class="btn" href="https://www.linkedin.com/in/bowei-li-a44453301/" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="btn" href="files/Bowei_Li_CV.pdf" target="_blank" rel="noopener">CV</a>
-        </p>
+        <div class="contact">
+          <a class="btn btn-primary" href="mailto:boweili@andrew.cmu.edu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.6" width="19" height="14.8" rx="2.4"/><path d="m3 6.6 7.6 5.6a2.2 2.2 0 0 0 2.8 0L21 6.6"/></svg>
+            Email
+          </a>
+          <a class="btn" href="https://scholar.google.com/citations?user=FxXuUXkAAAAJ&amp;hl=en" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 9 12 3.5 23 9l-11 5.5zM5 11v6c3.5 3.2 10.5 3.2 14 0v-6M22.5 10v6"/></svg>
+            Scholar
+          </a>
+          <a class="btn" href="https://github.com/boweili666" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" class="solid" aria-hidden="true"><path d="M12 .7A11.5 11.5 0 0 0 8.36 23.1c.58.1.79-.25.79-.56v-2.13c-3.2.7-3.87-1.36-3.87-1.36-.52-1.32-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.69 1.25 3.35.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.3-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.17a11 11 0 0 1 5.77 0c2.2-1.48 3.16-1.17 3.16-1.17.62 1.58.23 2.74.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.14c0 .31.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg>
+            GitHub
+          </a>
+          <a class="btn" href="https://www.linkedin.com/in/bowei-li-a44453301/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" class="solid" aria-hidden="true"><path fill-rule="evenodd" d="M3.5 1.5h17a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2v-17a2 2 0 0 1 2-2ZM4.7 9.5v9.8h3.1V9.5zm1.55-5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 1 0 0-3.6ZM10 9.5v9.8h3.05v-5c0-1.3.29-2.45 1.87-2.45 1.55 0 1.6 1.45 1.6 2.55v4.9h3.1v-5.5c0-2.7-.6-4.57-3.67-4.57-1.45 0-2.47.8-2.89 1.6h-.04V9.5Z"/></svg>
+            LinkedIn
+          </a>
+        </div>
       </div>
+      <aside class="reel-stage" aria-label="Animated work gallery">
+        <div class="reel-topbar">
+          <span class="reel-status">
+            <svg width="17" height="16" viewBox="0 0 17 16" aria-hidden="true"><path d="M1.5 6v4m4.7-8v12m4.6-10v8m4.7-6v4"/></svg>
+            Work Gallery
+          </span>
+          <div class="reel-controls">
+            <span class="reel-counter" id="reel-counter">01 / 07</span>
+            <button type="button" class="reel-btn" id="reel-prev" aria-label="Previous project" title="Previous project">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+            </button>
+            <button type="button" class="reel-btn" id="reel-toggle" aria-label="Pause">
+              <svg class="solid" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+                <path class="play" d="M7 4v16l13-8Z"/>
+              </svg>
+            </button>
+            <button type="button" class="reel-btn" id="reel-next" aria-label="Next project" title="Next project">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="reel-viewport" id="reel-viewport">
+          <div class="reel-slide is-active" id="demo-spark" role="tabpanel" aria-labelledby="selector-spark" aria-hidden="false"
+               data-title="SPARK · IFAC 2025" data-sub="Protective control for the Unitree G1" data-href="#spark" data-film="images/wall/spark.mp4" data-cover="images/wall/spark.jpg">
+            <video data-reel-video aria-label="A Unitree G1 withdraws its hands as a human reaches in." muted playsinline preload="auto" poster="motion/gallery/spark.jpg" src="motion/gallery/spark.mp4"></video>
+          </div>
+          <div class="reel-slide" id="demo-arstag" role="tabpanel" aria-labelledby="selector-arstag" aria-hidden="true"
+               data-title="ARSTAG · Real2Sim2Real" data-sub="Scene reconstruction and robotic sorting" data-href="#arstag" data-film="images/wall/perseve-real.mp4" data-cover="images/wall/perseve-real.jpg">
+            <video data-reel-video aria-label="A wooden workbench, screw and basket become a point cloud and then a simulation. An AgiBot G1 appears and puts the screw into the basket." muted playsinline preload="none" poster="motion/gallery/arstag-first.jpg" src="motion/gallery/arstag.mp4"></video>
+          </div>
+          <div class="reel-slide" id="demo-brickcraft" role="tabpanel" aria-labelledby="selector-brickcraft" aria-hidden="true"
+               data-title="BrickCraft · RA-L 2026" data-sub="A Kinova Gen3 builds a brick bridge" data-href="#brickcraft" data-film="images/wall/brickcraft.mp4" data-cover="images/wall/brickcraft.jpg">
+            <video data-reel-video aria-label="A gripper carefully places the last brick on a bridge." muted playsinline preload="none" poster="motion/gallery/brickcraft.jpg" src="motion/gallery/brickcraft.mp4"></video>
+          </div>
+          <div class="reel-slide" id="demo-nesypack" role="tabpanel" aria-labelledby="selector-nesypack" aria-hidden="true"
+               data-title="NeSyPack · ICRA 2025" data-sub="Two arms pack a box together" data-href="#nesypack" data-film="images/wall/nesypack.mp4" data-cover="images/wall/nesypack.jpg">
+            <video data-reel-video aria-label="Two arms lower a can and a tennis ball into a carton." muted playsinline preload="none" poster="motion/gallery/nesypack.jpg" src="motion/gallery/nesypack.mp4"></video>
+          </div>
+          <div class="reel-slide" id="demo-football" role="tabpanel" aria-labelledby="selector-football" aria-hidden="true"
+               data-title="Future Football · ETC" data-sub="A Unitree G1 throws a football" data-href="#etc-future-football" data-film="images/wall/etc.mp4" data-cover="images/wall/etc.jpg">
+            <video data-reel-video aria-label="A humanoid turns and throws a football." muted playsinline preload="none" poster="motion/gallery/football.jpg" src="motion/gallery/football.mp4"></video>
+          </div>
+          <div class="reel-slide" id="demo-mascei" role="tabpanel" aria-labelledby="selector-mascei" aria-hidden="true"
+               data-title="MASCEI · ARM Institute" data-sub="Robotic packing for PPE production" data-href="#mascei" data-film="images/wall/mascei.mp4" data-cover="images/wall/mascei.jpg">
+            <video data-reel-video aria-label="A blue industrial robot uses a vacuum tool to move a carton." muted playsinline preload="none" poster="motion/gallery/mascei.jpg" src="motion/gallery/mascei.mp4"></video>
+          </div>
+          <div class="reel-slide" id="demo-persim" role="tabpanel" aria-labelledby="selector-persim" aria-hidden="true"
+               data-title="Persim Labs · Human2Sim" data-sub="Human motion mapped to robot hands" data-href="#persim">
+            <video data-reel-video aria-label="A tracked human hand becomes a robot hand, then pours water." muted playsinline preload="none" poster="motion/gallery/persim.jpg" src="motion/gallery/persim.mp4"></video>
+          </div>
+        </div>
+        <div class="reel-caption-bar">
+          <div class="reel-caption-text">
+            <p class="reel-caption-title" id="reel-caption-title">SPARK · IFAC 2025</p>
+            <p class="reel-caption-sub" id="reel-caption-sub">Protective control for the Unitree G1</p>
+          </div>
+          <button class="reel-demo" id="reel-demo" type="button" aria-haspopup="dialog" aria-controls="research-player">
+            <svg viewBox="0 0 20 20" fill="currentColor" class="solid" aria-hidden="true"><path d="M5 3.1 17 10 5 16.9Z"/></svg><span>Demo</span>
+          </button>
+          <a class="reel-jump" id="reel-jump" href="#spark" aria-label="See SPARK details">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+          </a>
+        </div>
+        <div class="reel-tabs" role="tablist" aria-label="Choose a project">
+          <button type="button" class="reel-tab" role="tab" id="selector-spark" aria-controls="demo-spark" aria-label="SPARK" aria-selected="true" tabindex="0" data-reel-select="0">
+            <img alt="" src="motion/gallery/spark.jpg" width="1280" height="720" decoding="async" />
+            <span class="reel-tab-name">SPARK</span>
+            <span class="reel-tab-track"><span class="reel-tab-progress"></span></span>
+          </button>
+          <button type="button" class="reel-tab" role="tab" id="selector-arstag" aria-controls="demo-arstag" aria-label="ARSTAG" aria-selected="false" tabindex="-1" data-reel-select="1">
+            <img alt="" src="motion/gallery/arstag.jpg" width="1280" height="720" decoding="async" />
+            <span class="reel-tab-name">ARSTAG</span>
+            <span class="reel-tab-track"><span class="reel-tab-progress"></span></span>
+          </button>
+          <button type="button" class="reel-tab" role="tab" id="selector-brickcraft" aria-controls="demo-brickcraft" aria-label="BrickCraft" aria-selected="false" tabindex="-1" data-reel-select="2">
+            <img alt="" src="motion/gallery/brickcraft.jpg" width="1280" height="720" decoding="async" />
+            <span class="reel-tab-name">BrickCraft</span>
+            <span class="reel-tab-track"><span class="reel-tab-progress"></span></span>
+          </button>
+          <button type="button" class="reel-tab" role="tab" id="selector-nesypack" aria-controls="demo-nesypack" aria-label="NeSyPack" aria-selected="false" tabindex="-1" data-reel-select="3">
+            <img alt="" src="motion/gallery/nesypack.jpg" width="1280" height="720" decoding="async" />
+            <span class="reel-tab-name">NeSyPack</span>
+            <span class="reel-tab-track"><span class="reel-tab-progress"></span></span>
+          </button>
+          <button type="button" class="reel-tab" role="tab" id="selector-football" aria-controls="demo-football" aria-label="Future Football" aria-selected="false" tabindex="-1" data-reel-select="4">
+            <img alt="" src="motion/gallery/football.jpg" width="1280" height="720" decoding="async" />
+            <span class="reel-tab-name">Future Football</span>
+            <span class="reel-tab-track"><span class="reel-tab-progress"></span></span>
+          </button>
+          <button type="button" class="reel-tab" role="tab" id="selector-mascei" aria-controls="demo-mascei" aria-label="MASCEI" aria-selected="false" tabindex="-1" data-reel-select="5">
+            <img alt="" src="motion/gallery/mascei.jpg" width="1280" height="720" decoding="async" />
+            <span class="reel-tab-name">MASCEI</span>
+            <span class="reel-tab-track"><span class="reel-tab-progress"></span></span>
+          </button>
+          <button type="button" class="reel-tab" role="tab" id="selector-persim" aria-controls="demo-persim" aria-label="Persim Labs" aria-selected="false" tabindex="-1" data-reel-select="6">
+            <img alt="" src="motion/gallery/persim.jpg" width="1280" height="720" decoding="async" />
+            <span class="reel-tab-name">Persim Labs</span>
+            <span class="reel-tab-track"><span class="reel-tab-progress"></span></span>
+          </button>
+        </div>
+      </aside>
     </header>
 
-    <a class="hero-scroll" href="#about"><span class="hero-scroll-dot" aria-hidden="true"></span>Scroll to explore</a>
-    </div>
-    <div class="content-sheet" id="about">
-    <!-- About -->
-    <section class="section about">
-      <p class="kicker">About</p>
-      <p>
-        I am a Master's student at the
-        <a href="https://www.ece.cmu.edu">Department of Electrical and Computer Engineering</a>,
-        <a href="https://www.cmu.edu">Carnegie Mellon University</a>, advised by
-        <a href="https://www.cs.cmu.edu/~cliu6/">Prof. Changliu Liu</a> in the
-        <a href="https://www.cmu.edu/intelligentcontrol/index.html">Intelligent Control Lab</a>.
-        My research spans <strong>robot learning</strong>,
-        <strong>scalable robot data generation</strong>,
-        <strong>long-horizon manipulation</strong>, and
-        <strong>agentic robot policies</strong>.
-      </p>
-      <p>
-        I received my Bachelor's degree in Telecommunication Engineering jointly from
-        <a href="https://www.xidian.edu.cn">Xidian University</a> and
-        <a href="https://www.hw.ac.uk">Heriot-Watt University</a>.
-        During my undergraduate studies, I worked at the
-        <a href="https://dgov.xidian.edu.cn/index.htm">Digital Governance Engineering Research Center</a>
-        led by <a href="https://web.xidian.edu.cn/liuhuailiang/">Prof. Huailiang Liu</a> on sentiment
-        analysis, and was also remotely advised by
-        <a href="https://sites.google.com/view/welcome-to-ran-zhangs-homepage/home">Prof. Ran Zhang</a>
-        from <a href="https://www.charlotte.edu/">UNC Charlotte</a> on reinforcement learning for
-        UAV communications.
-      </p>
-      <p class="email-line">
-        <strong>Email:</strong> boweili [at] andrew [dot] cmu [dot] edu
-      </p>
+    <!-- 01 About -->
+    <section class="section" id="about" aria-labelledby="about-heading">
+      <div class="about-grid">
+        <div class="about-rail">
+          <div>
+            <p class="kicker"><span class="kicker-num">01</span> About</p>
+            <h2 id="about-heading">Biography</h2>
+          </div>
+          <div class="about-meta-list">
+            <div class="about-meta-item">
+              <span class="about-meta-label">Institution</span>
+              <span class="about-meta-value">Carnegie Mellon University</span>
+            </div>
+            <div class="about-meta-item">
+              <span class="about-meta-label">Laboratory</span>
+              <span class="about-meta-value">Intelligent Control Lab</span>
+            </div>
+            <div class="about-meta-item">
+              <span class="about-meta-label">Advisor</span>
+              <span class="about-meta-value"><a href="https://www.cs.cmu.edu/~cliu6/">Prof. Changliu Liu</a></span>
+            </div>
+            <div class="about-meta-item">
+              <span class="about-meta-label">Location</span>
+              <span class="about-meta-value">Pittsburgh, PA</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-prose">
+          <p>
+            I am a Master's student at the
+            <a href="https://www.ece.cmu.edu">Department of Electrical and Computer Engineering</a>,
+            <a href="https://www.cmu.edu">Carnegie Mellon University</a>, advised by
+            <a href="https://www.cs.cmu.edu/~cliu6/">Prof. Changliu Liu</a> in the
+            <a href="https://www.cmu.edu/intelligentcontrol/index.html">Intelligent Control Lab</a>.
+            My research spans <strong>robot learning</strong>,
+            <strong>scalable robot data generation</strong>,
+            <strong>long-horizon manipulation</strong>, and
+            <strong>agentic robot policies</strong>.
+          </p>
+          <p>
+            I received my Bachelor's degree in Telecommunication Engineering jointly from
+            <a href="https://www.xidian.edu.cn">Xidian University</a> and
+            <a href="https://www.hw.ac.uk">Heriot-Watt University</a>.
+            During my undergraduate studies, I worked at the
+            <a href="https://dgov.xidian.edu.cn/index.htm">Digital Governance Engineering Research Center</a>
+            led by <a href="https://web.xidian.edu.cn/liuhuailiang/">Prof. Huailiang Liu</a> on sentiment
+            analysis, and was also remotely advised by
+            <a href="https://sites.google.com/view/welcome-to-ran-zhangs-homepage/home">Prof. Ran Zhang</a>
+            from <a href="https://www.charlotte.edu/">UNC Charlotte</a> on reinforcement learning for
+            UAV communications.
+          </p>
+          <div class="email-chip">
+            <span><strong>Email:</strong> boweili [at] andrew [dot] cmu [dot] edu</span>
+            <button type="button" class="copy-btn" data-copy-text="boweili@andrew.cmu.edu">Copy</button>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- Publications -->
-    <section class="section">
-      <p class="kicker">Research</p>
-      <h2 id="publications">Publications &amp; Preprints</h2>
-      <p class="note">* denotes equal contribution. Author names in <strong>bold</strong> indicate me.</p>
+    <!-- 02 Publications & Preprints -->
+    <section class="section" id="publications" aria-labelledby="publications-heading">
+      <div class="section-head">
+        <div>
+          <p class="kicker"><span class="kicker-num">02</span> Research</p>
+          <h2 id="publications-heading">Publications &amp; Preprints</h2>
+          <p class="note pub-subhead">* denotes equal contribution. Author names in <strong>bold</strong> indicate me.</p>
+        </div>
 
-      <div class="pub-tabs" role="tablist" aria-label="Publication year" hidden>
-        <button type="button" id="pub-tab-2026" role="tab" aria-controls="publication-list" aria-selected="true" data-pub-filter="2026">2026 <span class="pub-tab-count" aria-hidden="true"></span></button>
-        <button type="button" id="pub-tab-2025" role="tab" aria-controls="publication-list" aria-selected="false" tabindex="-1" data-pub-filter="2025">2025 <span class="pub-tab-count" aria-hidden="true"></span></button>
-        <button type="button" id="pub-tab-all" role="tab" aria-controls="publication-list" aria-selected="false" tabindex="-1" data-pub-filter="all">All <span class="pub-tab-count" aria-hidden="true"></span></button>
+        <div class="pub-tabs" role="tablist" aria-label="Publication year" hidden>
+          <button type="button" id="pub-tab-2026" role="tab" aria-controls="publication-list" aria-selected="true" data-pub-filter="2026">2026 <span class="pub-tab-count" aria-hidden="true"></span></button>
+          <button type="button" id="pub-tab-2025" role="tab" aria-controls="publication-list" aria-selected="false" tabindex="-1" data-pub-filter="2025">2025 <span class="pub-tab-count" aria-hidden="true"></span></button>
+          <button type="button" id="pub-tab-all" role="tab" aria-controls="publication-list" aria-selected="false" tabindex="-1" data-pub-filter="all">All <span class="pub-tab-count" aria-hidden="true"></span></button>
+        </div>
       </div>
+
       <div id="publication-list">
 
       <!-- ARSTAG -->
-      <div class="pub" id="arstag" data-pub-year="2026">
-        <div class="pub-thumb"><a href="https://boweili666.github.io/ARSTAG/" aria-label="ARSTAG project page"><video src="images/wall/perseve-real.mp4" poster="images/wall/perseve-real.jpg" autoplay loop muted playsinline preload="metadata" aria-label="ARSTAG demo reel: paired simulation and real-robot task executions"></video></a></div>
+      <article class="pub" id="arstag" data-pub-year="2026">
+        <div class="pub-thumb is-video is-contain">
+          <a href="https://boweili666.github.io/ARSTAG/" aria-label="ARSTAG project page">
+            <video src="images/wall/perseve-real.mp4" poster="images/wall/perseve-real.jpg" loop muted playsinline preload="none" aria-label="ARSTAG demo reel: paired simulation and real-robot task executions"></video>
+          </a>
+        </div>
         <div class="pub-info">
           <p class="pub-badges"><span class="badge">Under review · ICRA</span></p>
           <p class="pub-title"><a href="https://arxiv.org/abs/2609.24563">ARSTAG: An Agentic Real2Sim2Real System for Task-Specific Robot Data Generation</a></p>
           <p class="pub-authors"><strong>Bowei Li</strong>, Yuner Zhang, Changliu Liu</p>
           <p class="pub-venue"><em>arXiv preprint</em>, 2026 · Submitted to ICRA</p>
           <p class="pub-links">
-            <a href="javascript:void(0)" data-toggle="arstag-abs">abstract</a> ·
-            <a href="javascript:void(0)" data-toggle="arstag-bib">bibtex</a> ·
-            <a href="https://arxiv.org/abs/2609.24563">arXiv</a> ·
-            <a href="https://boweili666.github.io/ARSTAG/">project page</a> ·
-            <a href="images/arstag-six-pairs-2x.mp4" target="_blank" rel="noopener">video</a>
+            <a href="#arstag-abs" data-toggle="arstag-abs" aria-controls="arstag-abs" aria-expanded="false">Abstract</a>
+            <a href="#arstag-bib" data-toggle="arstag-bib" aria-controls="arstag-bib" aria-expanded="false">BibTeX</a>
+            <a href="https://arxiv.org/abs/2609.24563" target="_blank" rel="noopener">arXiv ↗</a>
+            <a href="https://boweili666.github.io/ARSTAG/" target="_blank" rel="noopener">Project page ↗</a>
+            <a href="images/arstag-six-pairs-2x.mp4" target="_blank" rel="noopener">Video ↗</a>
           </p>
           <div id="arstag-abs" class="pub-extra abstract">
             Adapting visuomotor policies to new manipulation tasks often requires substantial manual engineering or teleoperated data collection. Simulation can provide task-specific data at scale, but constructing the scene, designing expert behavior, and configuring data generation still require significant per-task effort. We present ARSTAG, an agentic Real2Sim2Real system that turns a single RGB image and a natural-language instruction directly into robot policy-learning data. A hierarchy of language agents constructs a task-scoped simulation scene, generates robot-feasible demonstrations, and expands the training distribution through task-consistent randomization, while a coordinator agent manages cross-stage feedback and recovery. Across seven manipulation tasks spanning grasping, placement, and stacking, the ARSTAG-generated demonstrations enable sim-to-real transfer of three visuomotor policy architectures to a dual-arm robot, with π<sub>0.5</sub> achieving an average real-world success rate of 74.6%. Ablations show that task-consistent randomization substantially improves robustness, and policy performance increases with generated dataset size.
@@ -145,27 +332,27 @@
   url           = {https://arxiv.org/abs/2609.24563}
 }</pre>
         </div>
-      </div>
+      </article>
 
       <!-- BrickCraft -->
-      <div class="pub" id="brickcraft" data-pub-year="2026">
-        <div class="pub-thumb">
+      <article class="pub" id="brickcraft" data-pub-year="2026">
+        <div class="pub-thumb is-video is-contain">
           <a href="https://intelligent-control-lab.github.io/BrickCraft/" aria-label="BrickCraft project page">
-            <video src="images/brickcraft.mp4" autoplay loop muted playsinline></video>
+            <video src="images/brickcraft.mp4" poster="images/wall/brickcraft.jpg" loop muted playsinline preload="none"></video>
           </a>
         </div>
         <div class="pub-info">
-          <p class="pub-badges"><span class="badge">Accepted · RA-L</span></p>
+          <p class="pub-badges"><span class="badge badge-accent">Accepted · RA-L 2026</span></p>
           <p class="pub-title">
             <a href="https://arxiv.org/abs/2605.07605">BrickCraft: Visuomotor Skill Composition with Situated Manual Guidance for Long-Horizon Interlocking Brick Assembly</a>
           </p>
           <p class="pub-authors">Jichuan Yu*, <strong>Bowei Li</strong>*, Zhenran Tang, Guanxing Lu, Chuxiong Hu, Ruixuan Liu, Changliu Liu</p>
           <p class="pub-venue"><em>IEEE Robotics and Automation Letters (RA-L)</em>, 2026 · Accepted</p>
           <p class="pub-links">
-            <a href="javascript:void(0)" data-toggle="brickcraft-abs">abstract</a> ·
-            <a href="javascript:void(0)" data-toggle="brickcraft-bib">bibtex</a> ·
-            <a href="https://arxiv.org/abs/2605.07605">arXiv</a> ·
-            <a href="https://intelligent-control-lab.github.io/BrickCraft/">project page</a>
+            <a href="#brickcraft-abs" data-toggle="brickcraft-abs" aria-controls="brickcraft-abs" aria-expanded="false">Abstract</a>
+            <a href="#brickcraft-bib" data-toggle="brickcraft-bib" aria-controls="brickcraft-bib" aria-expanded="false">BibTeX</a>
+            <a href="https://arxiv.org/abs/2605.07605" target="_blank" rel="noopener">arXiv ↗</a>
+            <a href="https://intelligent-control-lab.github.io/BrickCraft/" target="_blank" rel="noopener">Project page ↗</a>
           </p>
           <div id="brickcraft-abs" class="pub-extra abstract">
             Autonomous robotic assembly of interlocking bricks demands seamless integration of long-horizon task reasoning, spatial grounding, and fine-grained manipulation. This paper presents BrickCraft, a compositional framework designed for long-horizon and generalizable interlocking brick assembly. BrickCraft models the assembly process using a relative formulation, where each step is anchored to a reference brick within the partial structure, thereby decomposing complex tasks into a finite set of reusable primitive skills. BrickCraft bridges the gap between high-level assembly plans and physical execution through situated manuals, which provide explicit spatial guidance for learned visuomotor skills by projecting the assembly intent onto real-time robot observations. Finally, BrickCraft employs a compositional execution pipeline that chains these spatially grounded skills to accomplish long-horizon assembly tasks. Extensive experimental validations demonstrate that BrickCraft acquires proficient assembly skills from a limited set of demonstrations and exhibits strong compositional generalization to unseen structures.
@@ -179,21 +366,25 @@
   url     = {https://arxiv.org/abs/2605.07605}
 }</pre>
         </div>
-      </div>
+      </article>
 
       <!-- ManiSkillFormer -->
-      <div class="pub" id="maniskillformer" data-pub-year="2026">
-        <div class="pub-thumb"><a href="https://patricia1019.github.io/ManiSkillFormer/" aria-label="ManiSkillFormer project page"><video src="images/maniskillformer.mp4" poster="images/maniskillformer.jpg" autoplay loop muted playsinline preload="metadata" aria-label="ManiSkillFormer real-robot demos: multi-object sorting, cone stacking, and a long-horizon task"></video></a></div>
+      <article class="pub" id="maniskillformer" data-pub-year="2026">
+        <div class="pub-thumb is-video">
+          <a href="https://patricia1019.github.io/ManiSkillFormer/" aria-label="ManiSkillFormer project page">
+            <video src="images/maniskillformer.mp4" poster="images/maniskillformer.jpg" loop muted playsinline preload="none" aria-label="ManiSkillFormer real-robot demos: multi-object sorting, cone stacking, and a long-horizon task"></video>
+          </a>
+        </div>
         <div class="pub-info">
           <p class="pub-badges"><span class="badge">Under review · ICRA</span></p>
           <p class="pub-title"><a href="https://arxiv.org/abs/2609.16331">ManiSkillFormer: Demonstration-Free Compositional Manipulation via Geometric Contracts and Agentic Skill Graph</a></p>
           <p class="pub-authors">Peiqi Yu, Mosam Dabhi, Shangtao Li, <strong>Bowei Li</strong>, Laszlo Jeni, Changliu Liu</p>
           <p class="pub-venue"><em>arXiv preprint</em>, 2026 · Submitted to ICRA</p>
           <p class="pub-links">
-            <a href="javascript:void(0)" data-toggle="maniskillformer-summary">summary</a> ·
-            <a href="javascript:void(0)" data-toggle="maniskillformer-bib">bibtex</a> ·
-            <a href="https://arxiv.org/abs/2609.16331">arXiv</a> ·
-            <a href="https://patricia1019.github.io/ManiSkillFormer/">project page</a>
+            <a href="#maniskillformer-summary" data-toggle="maniskillformer-summary" aria-controls="maniskillformer-summary" aria-expanded="false">Summary</a>
+            <a href="#maniskillformer-bib" data-toggle="maniskillformer-bib" aria-controls="maniskillformer-bib" aria-expanded="false">BibTeX</a>
+            <a href="https://arxiv.org/abs/2609.16331" target="_blank" rel="noopener">arXiv ↗</a>
+            <a href="https://patricia1019.github.io/ManiSkillFormer/" target="_blank" rel="noopener">Project page ↗</a>
           </p>
           <div id="maniskillformer-summary" class="pub-extra abstract">ManiSkillFormer connects perception and reusable manipulation skills through geometric contracts. LLM agents generate task-specific geometric requirements and motion templates from human-defined skill structures. A perception module grounds the required geometry in the current scene, enabling skill execution and composition without additional robot demonstrations or per-object policy fine-tuning.</div>
           <pre id="maniskillformer-bib" class="pub-extra bibtex">@misc{yu2026maniskillformer,
@@ -206,20 +397,22 @@
   url           = {https://arxiv.org/abs/2609.16331}
 }</pre>
         </div>
-      </div>
+      </article>
 
       <!-- MD-COAS -->
-      <div class="pub" id="mdcoas" data-pub-year="2026">
-        <div class="pub-thumb"><a href="images/mdcoas.png" target="_blank" rel="noopener"><img src="images/mdcoas.png" alt="MD-COAS constraint optimization and adaptive diffusion scheduling" loading="lazy" /></a></div>
+      <article class="pub" id="mdcoas" data-pub-year="2026">
+        <div class="pub-thumb">
+          <a href="images/mdcoas.png" target="_blank" rel="noopener"><img src="images/mdcoas.png" alt="MD-COAS constraint optimization and adaptive diffusion scheduling" loading="lazy" /></a>
+        </div>
         <div class="pub-info">
           <p class="pub-badges"><span class="badge badge-accent">IROS 2026</span></p>
           <p class="pub-title"><a href="https://arxiv.org/abs/2607.14455">Motion Planning with Model-Based Diffusion via Constraint Optimization and Adaptive Scheduling</a></p>
           <p class="pub-authors">Zhilin He, <strong>Bowei Li</strong>, Jianlin Dou, Yuner Zhang, Changliu Liu</p>
           <p class="pub-venue"><em>IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)</em>, 2026</p>
           <p class="pub-links">
-            <a href="javascript:void(0)" data-toggle="mdcoas-summary">summary</a> ·
-            <a href="javascript:void(0)" data-toggle="mdcoas-bib">bibtex</a> ·
-            <a href="https://arxiv.org/abs/2607.14455">arXiv</a>
+            <a href="#mdcoas-summary" data-toggle="mdcoas-summary" aria-controls="mdcoas-summary" aria-expanded="false">Summary</a>
+            <a href="#mdcoas-bib" data-toggle="mdcoas-bib" aria-controls="mdcoas-bib" aria-expanded="false">BibTeX</a>
+            <a href="https://arxiv.org/abs/2607.14455" target="_blank" rel="noopener">arXiv ↗</a>
           </p>
           <div id="mdcoas-summary" class="pub-extra abstract">MD-COAS integrates soft constraint handling through an inexact Augmented Lagrangian Method with hard projection using Convex Feasible Sets. It adapts constraint enforcement throughout model-based diffusion. Evaluations on non-convex 2D planning benchmarks and a 7-DoF arm avoidance task examine safety, success, convergence, and final trajectory cost.</div>
           <pre id="mdcoas-bib" class="pub-extra bibtex">@inproceedings{he2026mdcoas,
@@ -231,12 +424,12 @@
   url       = {https://arxiv.org/abs/2607.14455}
 }</pre>
         </div>
-      </div>
+      </article>
 
       <!-- Robust Pruning -->
-      <div class="pub" id="pruning" data-pub-year="2025">
+      <article class="pub" id="pruning" data-pub-year="2025">
         <div class="pub-thumb">
-          <a href="https://arxiv.org/abs/2510.00083"><img src="images/pruning.png" alt="Robust Pruning" /></a>
+          <a href="https://arxiv.org/abs/2510.00083" target="_blank" rel="noopener"><img src="images/pruning.png" alt="Robust Pruning" loading="lazy" /></a>
         </div>
         <div class="pub-info">
           <p class="pub-badges"><span class="badge">Under review · ACC</span></p>
@@ -246,9 +439,9 @@
           <p class="pub-authors">Hanjiang Hu*, <strong>Bowei Li</strong>*, Ziwei Wang*, Tianhao Wei, Casidhe Hutchison, Eric Sample, Changliu Liu</p>
           <p class="pub-venue"><em>arXiv preprint</em>, 2025 · Submitted to the American Control Conference (ACC)</p>
           <p class="pub-links">
-            <a href="javascript:void(0)" data-toggle="pruning-abs">abstract</a> ·
-            <a href="javascript:void(0)" data-toggle="pruning-bib">bibtex</a> ·
-            <a href="https://arxiv.org/abs/2510.00083">arXiv</a>
+            <a href="#pruning-abs" data-toggle="pruning-abs" aria-controls="pruning-abs" aria-expanded="false">Abstract</a>
+            <a href="#pruning-bib" data-toggle="pruning-bib" aria-controls="pruning-bib" aria-expanded="false">BibTeX</a>
+            <a href="https://arxiv.org/abs/2510.00083" target="_blank" rel="noopener">arXiv ↗</a>
           </p>
           <div id="pruning-abs" class="pub-extra abstract">
             Deep neural networks have been widely adopted in many vision and robotics applications with visual inputs. It is essential to verify their robustness against semantic transformation perturbations, such as brightness and contrast. However, current certified training and robustness certification methods face the challenge of over-parameterization, which hinders the tightness and scalability due to over-complicated neural networks. To this end, we first analyze stability and variance of layers and neurons against input perturbation, showing that certifiable robustness can be indicated by a fundamental Unbiased and Smooth Neuron metric (USN). Based on USN, we introduce a novel pruning method that removes neurons with low USN and retains those with high USN, preserving model expressiveness without over-parameterization. To further enhance this pruning, we propose a new Wasserstein distance loss to ensure pruned neurons are more concentrated across layers. We validate our approach on robust keypoint detection under realistic brightness and contrast perturbations, demonstrating superior robustness certification performance and efficiency compared to baselines.
@@ -260,13 +453,13 @@
   year    = {2025}
 }</pre>
         </div>
-      </div>
+      </article>
 
       <!-- NeSyPack -->
-      <div class="pub" id="nesypack" data-pub-year="2025">
-        <div class="pub-thumb">
-          <a href="https://arxiv.org/abs/2506.06567">
-            <video src="images/wbcd.mp4" autoplay loop muted playsinline></video>
+      <article class="pub" id="nesypack" data-pub-year="2025">
+        <div class="pub-thumb is-video">
+          <a href="https://arxiv.org/abs/2506.06567" target="_blank" rel="noopener">
+            <video src="images/wbcd.mp4" poster="images/wall/nesypack.jpg" loop muted playsinline preload="none"></video>
           </a>
         </div>
         <div class="pub-info">
@@ -277,11 +470,11 @@
           <p class="pub-authors"><strong>Bowei Li</strong>*, Peiqi Yu*, Zhenran Tang, Han Zhou, Yifan Sun, Ruixuan Liu, Changliu Liu</p>
           <p class="pub-venue"><em>RSS 2025 Workshop on Benchmarking Robot Manipulation</em> · <strong>First Prize</strong>, WBCD Competition @ ICRA 2025</p>
           <p class="pub-links">
-            <a href="javascript:void(0)" data-toggle="nesy-abs">abstract</a> ·
-            <a href="javascript:void(0)" data-toggle="nesy-bib">bibtex</a> ·
-            <a href="https://arxiv.org/abs/2506.06567">arXiv</a> ·
-            <a href="https://www.youtube.com/watch?v=MlgWAzo-Ezo">video</a> ·
-            <a href="#wbcd">competition</a>
+            <a href="#nesy-abs" data-toggle="nesy-abs" aria-controls="nesy-abs" aria-expanded="false">Abstract</a>
+            <a href="#nesy-bib" data-toggle="nesy-bib" aria-controls="nesy-bib" aria-expanded="false">BibTeX</a>
+            <a href="https://arxiv.org/abs/2506.06567" target="_blank" rel="noopener">arXiv ↗</a>
+            <a href="https://www.youtube.com/watch?v=MlgWAzo-Ezo" target="_blank" rel="noopener">Video ↗</a>
+            <a href="#wbcd">competition ↓</a>
           </p>
           <div id="nesy-abs" class="pub-extra abstract">
             This paper presents NeSyPack, a neuro-symbolic framework for bimanual logistics packing. NeSyPack combines data-driven models and symbolic reasoning to build an explainable hierarchical system that is generalizable, data-efficient, and reliable. It decomposes a task into subtasks via hierarchical reasoning, and further into atomic skills managed by a symbolic skill graph. The graph selects skill parameters, robot configurations, and task-specific control strategies for execution. This modular design enables robustness, adaptability, and efficient reuse — outperforming end-to-end models that require large-scale retraining. Using NeSyPack, our team won the First Prize in the What Bimanuals Can Do (WBCD) competition at the 2025 IEEE International Conference on Robotics and Automation.
@@ -293,13 +486,13 @@
   year    = {2025}
 }</pre>
         </div>
-      </div>
+      </article>
 
-      <!-- SPARK (single entry, IFAC version) -->
-      <div class="pub" id="spark" data-pub-year="2025">
-        <div class="pub-thumb">
-          <a href="https://arxiv.org/abs/2502.03132">
-            <video src="images/spark.mp4" autoplay loop muted playsinline></video>
+      <!-- SPARK -->
+      <article class="pub" id="spark" data-pub-year="2025">
+        <div class="pub-thumb is-video">
+          <a href="https://arxiv.org/abs/2502.03132" target="_blank" rel="noopener">
+            <video src="images/spark.mp4" poster="images/wall/spark.jpg" loop muted playsinline preload="none"></video>
           </a>
         </div>
         <div class="pub-info">
@@ -310,11 +503,11 @@
           <p class="pub-authors">Yifan Sun, Rui Chen, Kai S. Yun, Yikuan Fang, Sebin Jung, Feihan Li, <strong>Bowei Li</strong>, Weiye Zhao, Changliu Liu</p>
           <p class="pub-venue"><em>IFAC Symposium on Robotics</em>, 2025</p>
           <p class="pub-links">
-            <a href="javascript:void(0)" data-toggle="spark-abs">abstract</a> ·
-            <a href="javascript:void(0)" data-toggle="spark-bib">bibtex</a> ·
-            <a href="https://arxiv.org/abs/2502.03132">arXiv</a> ·
-            <a href="https://github.com/intelligent-control-lab/spark">code</a> ·
-            <a href="https://intelligent-control-lab.github.io/spark/">project page</a>
+            <a href="#spark-abs" data-toggle="spark-abs" aria-controls="spark-abs" aria-expanded="false">Abstract</a>
+            <a href="#spark-bib" data-toggle="spark-bib" aria-controls="spark-bib" aria-expanded="false">BibTeX</a>
+            <a href="https://arxiv.org/abs/2502.03132" target="_blank" rel="noopener">arXiv ↗</a>
+            <a href="https://github.com/intelligent-control-lab/spark" target="_blank" rel="noopener">code ↗</a>
+            <a href="https://intelligent-control-lab.github.io/spark/" target="_blank" rel="noopener">Project page ↗</a>
           </p>
           <div id="spark-abs" class="pub-extra abstract">
             This paper introduces the Safe Protective and Assistive Robot Kit (SPARK), a comprehensive benchmark designed to ensure safety in humanoid autonomy and teleoperation. Humanoid robots pose significant safety risks due to their physical capabilities of interacting with complex environments, and their structures further add complexity to general safety solutions. SPARK is a toolbox that comes with state-of-the-art safe control algorithms in a modular and composable robot control framework. Users can configure safety criteria and sensitivity levels to optimize the balance between safety and performance. SPARK provides simulation benchmarks comparing safety approaches in a variety of environments, tasks, and robot models, and allows quick deployment of synthesized safe controllers on real robots. For hardware deployment, SPARK supports Apple Vision Pro or a Motion Capture System as external sensors, with interfaces for alternative hardware. We demonstrate SPARK's capability with simulation experiments and case studies on a Unitree G1 humanoid.
@@ -326,12 +519,12 @@
   year      = {2025}
 }</pre>
         </div>
-      </div>
+      </article>
 
-      <!-- WLMD (now published in IEEE TCCN) -->
-      <div class="pub" id="wlmd" data-pub-year="2026">
+      <!-- WLMD -->
+      <article class="pub" id="wlmd" data-pub-year="2026">
         <div class="pub-thumb">
-          <a href="https://arxiv.org/abs/2409.06010"><img src="images/wlmd.png" alt="WLMD" /></a>
+          <a href="https://arxiv.org/abs/2409.06010" target="_blank" rel="noopener"><img src="images/wlmd.png" alt="WLMD" loading="lazy" /></a>
         </div>
         <div class="pub-info">
           <p class="pub-badges"><span class="badge badge-accent">IEEE TCCN</span></p>
@@ -341,9 +534,9 @@
           <p class="pub-authors"><strong>Bowei Li</strong>, Saugat Tripathi, AKM Salman Hosain, Ran Zhang, Miao Wang, Jiang (Linda) Xie</p>
           <p class="pub-venue"><em>IEEE Transactions on Cognitive Communications and Networking</em>, 12(1):175–188, 2026</p>
           <p class="pub-links">
-            <a href="javascript:void(0)" data-toggle="wlmd-abs">abstract</a> ·
-            <a href="javascript:void(0)" data-toggle="wlmd-bib">bibtex</a> ·
-            <a href="https://arxiv.org/abs/2409.06010">arXiv</a>
+            <a href="#wlmd-abs" data-toggle="wlmd-abs" aria-controls="wlmd-abs" aria-expanded="false">Abstract</a>
+            <a href="#wlmd-bib" data-toggle="wlmd-bib" aria-controls="wlmd-bib" aria-expanded="false">BibTeX</a>
+            <a href="https://arxiv.org/abs/2409.06010" target="_blank" rel="noopener">arXiv ↗</a>
           </p>
           <div id="wlmd-abs" class="pub-extra abstract">
             Distributed management over UAV-based communication networks (UCNs) has attracted increasing research attention. In this work, we study a distributed user connectivity maximization problem in a UCN, featuring a horizontal study over different levels of information exchange and a consideration of dynamics in UAV set and user distribution. The problem is formulated as a time-coupled mixed-integer non-convex optimization. A heuristic two-stage UAV–user association policy is proposed to determine connectivity faster. To tackle the NP-hard problem at scale, DUCM-1 is proposed under the multi-agent deep Q learning (MA-DQL) framework, evaluating how information-exchange levels impact convergence; DUCM-2 then handles arbitrary join-ins and quits of UAVs in a considered horizon.
@@ -358,12 +551,12 @@
   year    = {2026}
 }</pre>
         </div>
-      </div>
+      </article>
 
-      <!-- LWD (IEEE Communications Magazine) -->
-      <div class="pub" id="lwd" data-pub-year="2026">
+      <!-- LWD -->
+      <article class="pub" id="lwd" data-pub-year="2026">
         <div class="pub-thumb">
-          <a href="https://arxiv.org/abs/2409.17139"><img src="images/lwd.png" alt="LWD" /></a>
+          <a href="https://arxiv.org/abs/2409.17139" target="_blank" rel="noopener"><img src="images/lwd.png" alt="LWD" loading="lazy" /></a>
         </div>
         <div class="pub-info">
           <p class="pub-badges"><span class="badge badge-accent">IEEE ComMag</span></p>
@@ -373,9 +566,9 @@
           <p class="pub-authors">Ran Zhang, <strong>Bowei Li</strong>, Liyuan Zhang, Jiang (Linda) Xie, Miao Wang</p>
           <p class="pub-venue"><em>IEEE Communications Magazine</em>, 64(1):72–78, 2026</p>
           <p class="pub-links">
-            <a href="javascript:void(0)" data-toggle="lwd-abs">abstract</a> ·
-            <a href="javascript:void(0)" data-toggle="lwd-bib">bibtex</a> ·
-            <a href="https://arxiv.org/abs/2409.17139">arXiv</a>
+            <a href="#lwd-abs" data-toggle="lwd-abs" aria-controls="lwd-abs" aria-expanded="false">Abstract</a>
+            <a href="#lwd-bib" data-toggle="lwd-bib" aria-controls="lwd-bib" aria-expanded="false">BibTeX</a>
+            <a href="https://arxiv.org/abs/2409.17139" target="_blank" rel="noopener">arXiv ↗</a>
           </p>
           <div id="lwd-abs" class="pub-extra abstract">
             UAV-based communication networks (UCNs) are a key component in future mobile networking. To handle their dynamic environments, reinforcement learning (RL) has emerged as a promising solution thanks to its strong adaptive decision-making free of environment models. However, most existing RL-based research focuses on control strategies assuming a fixed UAV set, while few works investigate adaptive regulation when the serving UAVs change dynamically. This article discusses RL-based strategy design for adaptive UCN regulation given a dynamic UAV set, addressing both reactive strategies in general UCNs and proactive strategies in solar-powered UCNs, with case studies from our recent works.
@@ -390,12 +583,12 @@
   year    = {2026}
 }</pre>
         </div>
-      </div>
+      </article>
 
-      <!-- USER (ICC 2025) -->
-      <div class="pub" id="user-network" data-pub-year="2025">
+      <!-- USER -->
+      <article class="pub" id="user-network" data-pub-year="2025">
         <div class="pub-thumb">
-          <a href="https://arxiv.org/abs/2411.05205"><img src="images/user.png" alt="USER" /></a>
+          <a href="https://arxiv.org/abs/2411.05205" target="_blank" rel="noopener"><img src="images/user.png" alt="USER" loading="lazy" /></a>
         </div>
         <div class="pub-info">
           <p class="pub-badges"><span class="badge badge-accent">ICC 2025</span></p>
@@ -405,9 +598,9 @@
           <p class="pub-authors"><strong>Bowei Li</strong>, Yang Xu, Ran Zhang, Jiang (Linda) Xie, Miao Wang</p>
           <p class="pub-venue"><em>IEEE International Conference on Communications (ICC)</em>, pp. 530–535, 2025</p>
           <p class="pub-links">
-            <a href="javascript:void(0)" data-toggle="user-abs">abstract</a> ·
-            <a href="javascript:void(0)" data-toggle="user-bib">bibtex</a> ·
-            <a href="https://arxiv.org/abs/2411.05205">arXiv</a>
+            <a href="#user-abs" data-toggle="user-abs" aria-controls="user-abs" aria-expanded="false">Abstract</a>
+            <a href="#user-bib" data-toggle="user-bib" aria-controls="user-bib" aria-expanded="false">BibTeX</a>
+            <a href="https://arxiv.org/abs/2411.05205" target="_blank" rel="noopener">arXiv ↗</a>
           </p>
           <div id="user-abs" class="pub-extra abstract">
             Deep reinforcement learning (DRL) has been extensively applied to Multi-UAV networks (MUNs) for real-time adaptation in time-varying environments. However, most existing works assume a stationary or predictably dynamic user distribution (UD), which makes UD-specific strategies insufficient when a MUN is deployed in unknown environments. This paper investigates distributed user connectivity maximization in a MUN with generalization to arbitrary UDs. The problem is formulated as a time-coupled combinatorial nonlinear non-convex optimization. A multi-agent CNN-enhanced deep Q learning (MA-CDQL) algorithm is proposed, integrating a ResNet-based CNN that analyzes the input UD in real time. A heatmap algorithm transforms the raw UD into a continuous density map to improve learning efficiency.
@@ -420,140 +613,214 @@
   year      = {2025}
 }</pre>
         </div>
-      </div>
+      </article>
 
       </div>
     </section>
 
-    <!-- PerSEVE -->
-    <section class="section etc-project" id="perseve" aria-labelledby="perseve-heading">
-      <p class="kicker">Project</p>
-      <h2 id="perseve-heading">PerSEVE</h2>
-      <p class="etc-subtitle">Perception by Segmentation, Extensible Visual Ecosystem</p>
-      <p class="note">ARM Institute AIDF · Lockheed Martin ATL · Carnegie Mellon University · GE Aerospace · Sep 2025 – Jul 2026</p>
-      <p>PerSEVE builds manufacturing-specific data and foundation perception models for industrial parts. The project curated high-quality CAD models, generated large-scale labeled synthetic scenes in NVIDIA Isaac Sim, fine-tuned SAM 2.1 for manufacturing segmentation (SAM4MFG), and used geometry-driven hard-example mining to target the model's own failure cases.</p>
-      <div class="stat-row">
-        <div><strong>8,918</strong><span>curated CAD models</span></div>
-        <div><strong>100K</strong><span>synthetic scenes</span></div>
-        <div><strong>~550K</strong><span>object instances</span></div>
-        <div><strong>6</strong><span>annotation types</span></div>
+    <!-- 03 Selected Projects & Competitions -->
+    <section class="section" id="projects" aria-labelledby="projects-heading">
+      <div class="section-head">
+        <div>
+          <p class="kicker"><span class="kicker-num">03</span> Systems &amp; Competitions</p>
+          <h2 id="projects-heading">Selected Projects</h2>
+        </div>
       </div>
-      <p><strong>My contributions.</strong> Led an image-based Real2Sim pipeline for object reconstruction, editable scene graphs, and relation-constrained Isaac Sim synthesis; developed physics-based synthetic-data generation with domain randomization and dense annotations.</p>
-      <div class="etc-videos perseve-videos">
-        <figure>
-          <video controls muted playsinline preload="none" poster="images/perseve/scene-intelligence-2x.jpg" aria-label="Scene Intelligence demo: from a reference photo to a simulated scene, shown at twice normal speed">
-            <source src="images/perseve/scene-intelligence-2x.mp4" type="video/mp4" />
-            <a href="images/perseve/scene-intelligence-2x.mp4">Watch the Scene Intelligence demo</a>
-          </video>
-          <figcaption><strong>Scene Intelligence · Real2Sim Demo</strong><br />Photo → segmentation → scene graph → Isaac Sim scene · 2× speed · 1:00</figcaption>
-        </figure>
-        <figure>
-          <video controls muted playsinline preload="none" poster="images/perseve/real-robot-reel.jpg" aria-label="Extension to real robots: paired simulation and real-robot task executions">
-            <source src="images/perseve/real-robot-reel.mp4" type="video/mp4" />
-            <a href="images/perseve/real-robot-reel.mp4">Watch the real-robot extension</a>
-          </video>
-          <figcaption><strong>Extension to Real Robots</strong><br />Generated simulation scenes paired with real-robot execution · 1:14 · see <a href="#arstag">ARSTAG</a></figcaption>
-        </figure>
+
+      <div class="projects-stack">
+
+        <article class="project-card" id="persim" aria-labelledby="persim-heading">
+          <div class="project-head">
+            <div>
+              <p class="project-tag">Persim Labs · Dexterous Manipulation</p>
+              <h3 class="project-title" id="persim-heading">Human2Sim</h3>
+              <p class="etc-subtitle">From human video to robot practice in simulation</p>
+            </div>
+            <p class="project-meta"><a href="https://persimlabs.ai/blog/announcement/#human2sim-env" target="_blank" rel="noopener">Persim Labs demos ↗</a></p>
+          </div>
+          <div class="project-body">
+            <p>Human2Sim tracks hand and object motion in video, maps the motion onto a robot, and rebuilds the task in simulation. In this interactive study, follow a human grasp through a point cloud to a robot hand as it holds a cup.</p>
+            <button class="study-link" id="persim-study" aria-label="Explore the interactive Human2Sim hand study" type="button" aria-haspopup="dialog" aria-controls="research-player">
+              <img loading="lazy" src="motion/gallery/sequence.jpg" width="1632" height="306" alt="The human grasp, its point cloud and the corresponding robot hand." />
+            </button>
+            <div class="study-links">
+              <a href="https://persimlabs.ai/blog/announcement/" target="_blank" rel="noopener">Read the research preview ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- PerSEVE -->
+        <article class="project-card" id="perseve" aria-labelledby="perseve-heading">
+          <div class="project-head">
+            <div>
+              <p class="project-tag">Project · Industrial Perception</p>
+              <h3 class="project-title" id="perseve-heading">PerSEVE</h3>
+              <p class="etc-subtitle">Perception by Segmentation, Extensible Visual Ecosystem</p>
+            </div>
+            <p class="project-meta">
+              ARM Institute AIDF · Lockheed Martin ATL<br />
+              CMU · GE Aerospace · Sep 2025 – Jul 2026
+            </p>
+          </div>
+          <div class="project-body">
+            <p>PerSEVE builds manufacturing-specific data and foundation perception models for industrial parts. The project curated high-quality CAD models, generated large-scale labeled synthetic scenes in NVIDIA Isaac Sim, fine-tuned SAM 2.1 for manufacturing segmentation (SAM4MFG), and used geometry-driven hard-example mining to target the model's own failure cases.</p>
+            <div class="stat-row">
+              <div><strong>8,918</strong><span>curated CAD models</span></div>
+              <div><strong>100K</strong><span>synthetic scenes</span></div>
+              <div><strong>~550K</strong><span>object instances</span></div>
+              <div><strong>6</strong><span>annotation types</span></div>
+            </div>
+            <p><strong>My contributions.</strong> Led an image-based Real2Sim pipeline for object reconstruction, editable scene graphs, and relation-constrained Isaac Sim synthesis; developed physics-based synthetic-data generation with domain randomization and dense annotations.</p>
+            <div class="etc-videos perseve-videos">
+              <figure>
+                <video controls muted playsinline preload="none" poster="images/perseve/scene-intelligence-2x.jpg" aria-label="Scene Intelligence demo: from a reference photo to a simulated scene, shown at twice normal speed">
+                  <source src="images/perseve/scene-intelligence-2x.mp4" type="video/mp4" />
+                  <a href="images/perseve/scene-intelligence-2x.mp4">Watch the Scene Intelligence demo</a>
+                </video>
+                <figcaption><strong>Scene Intelligence · Real2Sim Demo</strong><br />Photo → segmentation → scene graph → Isaac Sim scene · 2× speed · 1:00</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="none" poster="images/perseve/real-robot-reel.jpg" aria-label="Extension to real robots: paired simulation and real-robot task executions">
+                  <source src="images/perseve/real-robot-reel.mp4" type="video/mp4" />
+                  <a href="images/perseve/real-robot-reel.mp4">Watch the real-robot extension</a>
+                </video>
+                <figcaption><strong>Extension to Real Robots</strong><br />Generated simulation scenes paired with real-robot execution · 1:14 · see <a href="#arstag">ARSTAG</a></figcaption>
+              </figure>
+            </div>
+            <p class="section-link"><a href="https://arxiv.org/abs/2602.20551" target="_blank" rel="noopener">Related: CAD-Prompted SAM3 (arXiv) ↗</a></p>
+          </div>
+        </article>
+
+        <!-- WBCD competition -->
+        <article class="project-card" id="wbcd" aria-labelledby="wbcd-heading">
+          <div class="project-head">
+            <div>
+              <p class="project-tag">Competition · ICRA 2025</p>
+              <h3 class="project-title" id="wbcd-heading">WBCD Challenge @ ICRA 2025 · <span class="gold-text">First Prize</span></h3>
+              <p class="etc-subtitle">What Bimanual Teleoperation and Learning from Demonstration Can Do</p>
+            </div>
+            <p class="project-meta">
+              ICRA 2025 · Atlanta<br />
+              Logistics Packing Track · Team CMU
+            </p>
+          </div>
+          <div class="project-body">
+            <p>Our CMU team won first place in the bimanual logistics-packing challenge at ICRA 2025, using a neuro-symbolic framework that decomposes packing into reusable skills with failure recovery. The system was later published as <a href="#nesypack">NeSyPack</a> at the RSS 2025 Workshop on Benchmarking Robot Manipulation.</p>
+            <p><strong>My contributions.</strong> Developed the neuro-symbolic bimanual task-execution pipeline combining skill graphs, object grounding, 6D pose estimation, and failure recovery; deployed on Unitree G1 and Galaxea R1 Lite.</p>
+            <div class="etc-videos wbcd-videos">
+              <figure>
+                <video controls playsinline preload="none" poster="images/wbcd/galaxea-highlight.jpg" aria-label="Bimanual logistics packing at the WBCD challenge, ICRA 2025">
+                  <source src="images/wbcd/galaxea-highlight.mp4" type="video/mp4" />
+                  <a href="images/wbcd/galaxea-highlight.mp4">Watch the competition highlight</a>
+                </video>
+                <figcaption><strong>Competition Highlight</strong><br />Dual-arm logistics packing at ICRA 2025 · 0:30</figcaption>
+              </figure>
+              <figure>
+                <video controls playsinline preload="none" poster="images/wbcd/cmu-solution.jpg" aria-label="The CMU champion team's NeSyPack solution">
+                  <source src="images/wbcd/cmu-solution.mp4" type="video/mp4" />
+                  <a href="images/wbcd/cmu-solution.mp4">Watch the champion solution</a>
+                </video>
+                <figcaption><strong>Champion Solution</strong><br />NeSyPack walkthrough · 2:09</figcaption>
+              </figure>
+            </div>
+            <h4>Featured by Galaxea Dynamics</h4>
+            <ul class="etc-features">
+              <li><strong>Galaxea Dynamics</strong> — Official partner of the challenge, on top universities tackling dual-arm logistics packing.<br /><a href="https://x.com/GalaxeaDynamics/status/1925926547396927639" target="_blank" rel="noopener">View on X ↗</a> <span class="note">· May 2025</span></li>
+              <li><strong>Galaxea Dynamics</strong> — “The WBCD Champion Team from Carnegie Mellon University has unveiled their solution.”<br /><a href="https://x.com/GalaxeaDynamics/status/1934989418605203883" target="_blank" rel="noopener">View on X ↗</a> <span class="note">· June 2025</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- ETC project -->
+        <article class="project-card" id="etc-future-football" aria-labelledby="etc-heading">
+          <div class="project-head">
+            <div>
+              <p class="project-tag">Project · Human–Robot Interaction</p>
+              <h3 class="project-title" id="etc-heading">ETC · Future Football</h3>
+              <p class="etc-subtitle">Human–Robot Interaction for Future Sports</p>
+            </div>
+            <p class="project-meta">
+              Carnegie Mellon University<br />
+              Entertainment Technology Center (ETC)
+            </p>
+          </div>
+          <div class="project-body">
+            <p>A collaboration exploring how people and humanoid robots can play football together, through interactive prototypes and real-robot demonstrations on Unitree G1.</p>
+            <p><strong>My contributions.</strong> Trained and deployed reinforcement-learning control policies on Unitree G1, and built ROS/Python interfaces connecting the robot stack to a Unity front end for interactive control and hardware prototyping.</p>
+            <div class="etc-videos">
+              <figure>
+                <video controls playsinline preload="none" poster="images/etc/future-football.jpg" aria-label="Future Football project showcase">
+                  <source src="images/etc/future-football.mp4" type="video/mp4" />
+                  <a href="images/etc/future-football.mp4">Watch Future Football</a>
+                </video>
+                <figcaption><strong>Future Football</strong><br />Human–robot interaction showcase · 0:53</figcaption>
+              </figure>
+              <figure>
+                <video controls playsinline preload="none" poster="images/etc/robot-football-demo.jpg" aria-label="Unitree G1 football prototype demonstration">
+                  <source src="images/etc/robot-football-demo.mp4" type="video/mp4" />
+                  <a href="images/etc/robot-football-demo.mp4">Watch the robot demo</a>
+                </video>
+                <figcaption><strong>Robot Football Prototype</strong><br />Unitree G1 lab demonstration · 0:18</figcaption>
+              </figure>
+            </div>
+            <h4>Featured on LinkedIn</h4>
+            <figure class="etc-coverage">
+              <video id="cmu-showcase-video" controls playsinline preload="none" poster="images/etc/cmu-showcase-clip.jpg" aria-label="CMU Future of Sport showcase, selected ETC project clip">
+                <source src="images/etc/cmu-showcase-clip.mp4" type="video/mp4" />
+                <a href="images/etc/cmu-showcase-clip.mp4">Watch the ETC project clip</a>
+              </video>
+              <figcaption>ETC project excerpt · Powering the Future of Sport · Video: Carnegie Mellon University</figcaption>
+            </figure>
+            <ul class="etc-features">
+              <li><strong>Carnegie Mellon University</strong> — Powering the Future of Sport: A Draft Week Showcase.<br /><a href="https://lnkd.in/p/g8qrXzMk" target="_blank" rel="noopener">Watch on LinkedIn ↗</a> <span class="note">· Excerpt from <strong>0:37–0:40</strong> in the full video</span></li>
+              <li><strong>Derek Ham, ETC Director</strong> — Exploring human–robot football and the future of entertainment.<br /><a href="https://lnkd.in/p/gTS8WxSw" target="_blank" rel="noopener">Watch on LinkedIn ↗</a></li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- MASCEI -->
+        <article class="project-card" id="mascei" aria-labelledby="mascei-heading">
+          <div class="project-head">
+            <div>
+              <p class="project-tag">Project · Industrial Automation</p>
+              <h3 class="project-title" id="mascei-heading">MASCEI · Automated PPE Production</h3>
+              <p class="etc-subtitle">Rapid-response robotic manufacturing in shipping containers</p>
+            </div>
+            <p class="project-meta">
+              ARM Institute · NIST-funded<br />
+              Oct 2024 – Sep 2025
+            </p>
+          </div>
+          <div class="project-body">
+            <p>An ARM Institute project with AFFOA, Siemens, Yaskawa, Carnegie Mellon University and industry partners, building automated face-mask production lines housed in shipping containers. The lines combine robotic sewing, automated visual inspection, picking and sorting, and end-of-line packing and palletizing, so they can go from set-up to production within days rather than months.</p>
+            <p><strong>My contributions.</strong> Integrated hand–eye, tool, and environment calibration across four industrial robot cells, supporting a unified manufacturing calibration workflow.</p>
+            <figure class="etc-coverage">
+              <video controls loop muted playsinline preload="none" poster="images/wall/mascei.jpg" aria-label="MASCEI automated PPE production line">
+                <source src="images/wall/mascei.mp4" type="video/mp4" />
+                <a href="images/wall/mascei.mp4">Watch the MASCEI clip</a>
+              </video>
+              <figcaption>MASCEI system demonstration, June 2025 (excerpt) · Video: ARM Institute</figcaption>
+            </figure>
+            <p class="section-link"><a href="https://arminstitute.org/news/project-highlight-ppe-shipping-containers/" target="_blank" rel="noopener">Full video &amp; project highlight on ARM Institute ↗</a></p>
+          </div>
+        </article>
+
       </div>
-      <p class="section-link"><a href="https://arxiv.org/abs/2602.20551" target="_blank" rel="noopener">Related: CAD-Prompted SAM3 (arXiv) →</a></p>
     </section>
 
-    <!-- WBCD competition -->
-    <section class="section etc-project" id="wbcd" aria-labelledby="wbcd-heading">
-      <p class="kicker">Competition</p>
-      <h2 id="wbcd-heading">WBCD Challenge @ ICRA 2025 · <span class="gold-text">First Prize</span></h2>
-      <p class="etc-subtitle">What Bimanual Teleoperation and Learning from Demonstration Can Do</p>
-      <p class="note">ICRA 2025 · Atlanta · Logistics packing track · Team from Carnegie Mellon University</p>
-      <p>Our CMU team won first place in the bimanual logistics-packing challenge at ICRA 2025, using a neuro-symbolic framework that decomposes packing into reusable skills with failure recovery. The system was later published as <a href="#nesypack">NeSyPack</a> at the RSS 2025 Workshop on Benchmarking Robot Manipulation.</p>
-      <p><strong>My contributions.</strong> Developed the neuro-symbolic bimanual task-execution pipeline combining skill graphs, object grounding, 6D pose estimation, and failure recovery; deployed on Unitree G1 and Galaxea R1 Lite.</p>
-      <div class="etc-videos wbcd-videos">
-        <figure>
-          <video controls playsinline preload="none" poster="images/wbcd/galaxea-highlight.jpg" aria-label="Bimanual logistics packing at the WBCD challenge, ICRA 2025">
-            <source src="images/wbcd/galaxea-highlight.mp4" type="video/mp4" />
-            <a href="images/wbcd/galaxea-highlight.mp4">Watch the competition highlight</a>
-          </video>
-          <figcaption><strong>Competition Highlight</strong><br />Dual-arm logistics packing at ICRA 2025 · 0:30</figcaption>
-        </figure>
-        <figure>
-          <video controls playsinline preload="none" poster="images/wbcd/cmu-solution.jpg" aria-label="The CMU champion team's NeSyPack solution">
-            <source src="images/wbcd/cmu-solution.mp4" type="video/mp4" />
-            <a href="images/wbcd/cmu-solution.mp4">Watch the champion solution</a>
-          </video>
-          <figcaption><strong>Champion Solution</strong><br />NeSyPack walkthrough · 2:09</figcaption>
-        </figure>
-      </div>
-      <h3>Featured by Galaxea Dynamics</h3>
-      <ul class="etc-features">
-        <li><strong>Galaxea Dynamics</strong> — Official partner of the challenge, on top universities tackling dual-arm logistics packing.<br /><a href="https://x.com/GalaxeaDynamics/status/1925926547396927639" target="_blank" rel="noopener">View on X</a> <span class="note">· May 2025</span></li>
-        <li><strong>Galaxea Dynamics</strong> — “The WBCD Champion Team from Carnegie Mellon University has unveiled their solution.”<br /><a href="https://x.com/GalaxeaDynamics/status/1934989418605203883" target="_blank" rel="noopener">View on X</a> <span class="note">· June 2025</span></li>
-      </ul>
-    </section>
-
-    <!-- ETC project -->
-    <section class="section etc-project" id="etc-future-football" aria-labelledby="etc-heading">
-      <p class="kicker">Project</p>
-      <h2 id="etc-heading">ETC · Future Football</h2>
-      <p class="etc-subtitle">Human–Robot Interaction for Future Sports</p>
-      <p class="note">Carnegie Mellon University · Entertainment Technology Center (ETC)</p>
-      <p>A collaboration exploring how people and humanoid robots can play football together, through interactive prototypes and real-robot demonstrations on Unitree G1.</p>
-      <p><strong>My contributions.</strong> Trained and deployed reinforcement-learning control policies on Unitree G1, and built ROS/Python interfaces connecting the robot stack to a Unity front end for interactive control and hardware prototyping.</p>
-      <div class="etc-videos">
-        <figure>
-          <video controls playsinline preload="none" poster="images/etc/future-football.jpg" aria-label="Future Football project showcase">
-            <source src="images/etc/future-football.mp4" type="video/mp4" />
-            <a href="images/etc/future-football.mp4">Watch Future Football</a>
-          </video>
-          <figcaption><strong>Future Football</strong><br />Human–robot interaction showcase · 0:53</figcaption>
-        </figure>
-        <figure>
-          <video controls playsinline preload="none" poster="images/etc/robot-football-demo.jpg" aria-label="Unitree G1 football prototype demonstration">
-            <source src="images/etc/robot-football-demo.mp4" type="video/mp4" />
-            <a href="images/etc/robot-football-demo.mp4">Watch the robot demo</a>
-          </video>
-          <figcaption><strong>Robot Football Prototype</strong><br />Unitree G1 lab demonstration · 0:18</figcaption>
-        </figure>
-      </div>
-      <h3>Featured on LinkedIn</h3>
-      <figure class="etc-coverage">
-        <video id="cmu-showcase-video" controls playsinline preload="metadata" poster="images/etc/cmu-showcase-clip.jpg" aria-label="CMU Future of Sport showcase, selected ETC project clip">
-          <source src="images/etc/cmu-showcase-clip.mp4" type="video/mp4" />
-          <a href="images/etc/cmu-showcase-clip.mp4">Watch the ETC project clip</a>
-        </video>
-        <figcaption>ETC project excerpt · Powering the Future of Sport · Video: Carnegie Mellon University</figcaption>
-      </figure>
-      <ul class="etc-features">
-        <li><strong>Carnegie Mellon University</strong> — Powering the Future of Sport: A Draft Week Showcase.<br /><a href="https://lnkd.in/p/g8qrXzMk" target="_blank" rel="noopener">Watch on LinkedIn</a> <span class="note">· Excerpt from <strong>0:37–0:40</strong> in the full video</span></li>
-        <li><strong>Derek Ham, ETC Director</strong> — Exploring human–robot football and the future of entertainment.<br /><a href="https://lnkd.in/p/gTS8WxSw" target="_blank" rel="noopener">Watch on LinkedIn</a></li>
-      </ul>
-    </section>
-
-    <!-- MASCEI -->
-    <section class="section etc-project" id="mascei" aria-labelledby="mascei-heading">
-      <p class="kicker">Project</p>
-      <h2 id="mascei-heading">MASCEI · Automated PPE Production</h2>
-      <p class="etc-subtitle">Rapid-response robotic manufacturing in shipping containers</p>
-      <p class="note">ARM Institute · NIST-funded · Oct 2024 – Sep 2025</p>
-      <p>An ARM Institute project with AFFOA, Siemens, Yaskawa, Carnegie Mellon University and industry partners, building automated face-mask production lines housed in shipping containers. The lines combine robotic sewing, automated visual inspection, picking and sorting, and end-of-line packing and palletizing, so they can go from set-up to production within days rather than months.</p>
-      <p><strong>My contributions.</strong> Integrated hand–eye, tool, and environment calibration across four industrial robot cells, supporting a unified manufacturing calibration workflow.</p>
-      <figure class="etc-coverage">
-        <video controls loop muted playsinline preload="none" poster="images/wall/mascei.jpg" aria-label="MASCEI automated PPE production line">
-          <source src="images/wall/mascei.mp4" type="video/mp4" />
-          <a href="images/wall/mascei.mp4">Watch the MASCEI clip</a>
-        </video>
-        <figcaption>MASCEI system demonstration, June 2025 (excerpt) · Video: ARM Institute</figcaption>
-      </figure>
-      <p class="section-link"><a href="https://arminstitute.org/news/project-highlight-ppe-shipping-containers/" target="_blank" rel="noopener">Full video &amp; project highlight on ARM Institute →</a></p>
-    </section>
-
-
+    <!-- Footer Colophon -->
     <footer class="footer">
-      <p>Last updated: November 2026 · Template adapted from <a href="http://www.cs.berkeley.edu/~barron/">Jon Barron</a>.</p>
-      <p class="video-credit">Background demos: BrickCraft · PerSEVE · SPARK · ETC · NeSyPack · <a href="https://arminstitute.org/news/project-highlight-ppe-shipping-containers/" target="_blank" rel="noopener">MASCEI / ARM Institute</a></p>
+      <div class="footer-credits">
+        <p>Last updated: December 2026 · Template adapted from <a href="http://www.cs.berkeley.edu/~barron/">Jon Barron</a>.</p>
+        <p class="video-credit">Animated interpretations of selected projects &middot; Human2Sim motion data from <a href="https://persimlabs.ai/blog/announcement/" target="_blank" rel="noopener">Persim Labs ↗</a> &middot; <a href="motion/credits.txt">Model credits</a></p>
+        <p class="video-credit">Project demos · ARSTAG / PerSEVE · BrickCraft · NeSyPack · SPARK · ETC · <a href="https://arminstitute.org/news/project-highlight-ppe-shipping-containers/" target="_blank" rel="noopener">MASCEI / ARM Institute</a></p>
+      </div>
+      <a class="back-to-top" href="#top">Top ↑</a>
     </footer>
-    </div>
 
   </main>
 
-  <script src="script.js?v=20261113-pub-years"></script>
+  <script src="script.js"></script>
+  <script src="motion/intro.js"></script>
 </body>
 </html>
